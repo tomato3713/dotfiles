@@ -102,12 +102,10 @@ function M.junkgrep()
 	M.grep('', require('my.junkfile').dir())
 end
 
---- 最近使ったファイル (vim-mr)
+--- 最近使ったファイル
 function M.mru()
-	-- vim-mr は BufReadPre などで遅延読み込みされるため、起動直後でも使えるように読み込んでおく
-	pcall(vim.fn['dein#source'], 'vim-mr')
 	local items = {}
-	for _, path in ipairs(vim.fn['mr#mru#list']()) do
+	for _, path in ipairs(require('my.mru').list()) do
 		if vim.fn.filereadable(path) == 1 then
 			items[#items + 1] = file_item(path)
 		end

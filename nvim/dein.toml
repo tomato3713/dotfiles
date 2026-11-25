@@ -92,13 +92,6 @@ require("todo-comments").setup({
 })
 '''
 
-[[plugins]]
-repo = 'https://github.com/lambdalisue/vim-mr'
-on_event = ['BufNewFile', 'BufReadPre', 'BufWritePre']
-lua_source = '''
-require('rc.mr')
-'''
-
 # --- Rich Code Editing ---
 [[plugins]]
 repo = 'https://github.com/thinca/vim-quickrun'
