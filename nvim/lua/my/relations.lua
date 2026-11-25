@@ -75,6 +75,41 @@ function M.candidates(path, maps)
 	return result
 end
 
+---@param s string
+---@return string
+local function rg_escape(s)
+	return (s:gsub('[\\.+*?()|%[%]{}^$#&~-]', '\\%0'))
+end
+
+local js_exts = { ts = true, tsx = true, js = true, jsx = true, mjs = true, cjs = true }
+
+--- path を参照している箇所を探す rg の正規表現。言語ごとに、参照するときの書き方に合わせる
+---@param path string
+---@return string
+function M.reference_pattern(path)
+	-- Perl は lib/ からのパスをパッケージ名にして参照する。Foo::Bar で Foo::Bar::Baz や X::Foo::Bar を拾わないよう前後を区切る
+	local module = path:match('.*/lib/(.+)%.pm$')
+	if module then
+		return '(?:^|[^:\\w])' .. rg_escape((module:gsub('/', '::'))) .. '(?:[^:\\w]|$)'
+	end
+
+	local name = vim.fs.basename(path)
+	local base, ext = name:match('^(.+)%.([^.]+)$')
+	if base and js_exts[ext] then
+		-- import では拡張子を省くことが多い。index はディレクトリ名で参照される
+		local targets = { rg_escape(base) }
+		if base == 'index' then
+			local dir = rg_escape(vim.fs.basename(vim.fs.dirname(path)))
+			targets = { dir, dir .. '/index' }
+		end
+		-- コメント中の ../path/to/Foo.ts も拾うため、引用符ではなく前後の区切りで判定する。
+		-- 末尾に . を 1 つ許すのは文末の句点のため。続けて英字が来れば Foo.stories のような別ファイルとみなす
+		return '/(?:' .. table.concat(targets, '|') .. [=[)(?:\.(?:tsx?|jsx?|mjs|cjs))?\.?(?:[^\w./-]|$)]=]
+	end
+
+	return rg_escape(name)
+end
+
 --- 今のバッファと対になるファイルを開く。複数あれば選ばせる
 function M.open()
 	local path = vim.fs.normalize(vim.api.nvim_buf_get_name(0))

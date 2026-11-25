@@ -8,6 +8,7 @@ local maps = {
 	{ ',f', sources.files, 'finder: files' },
 	{ ',h', sources.help, 'finder: help tags' },
 	{ ',o', sources.mru, 'finder: most recently used files' },
+	{ ',r', sources.referrers, 'finder: files referring to the current file' },
 	{ ',m', sources.marks, 'finder: marks' },
 	{ ',b', sources.buffers, 'finder: buffers' },
 	{ ',t', sources.tabs, 'finder: tabs' },

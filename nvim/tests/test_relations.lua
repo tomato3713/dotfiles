@@ -75,6 +75,66 @@ T['candidates']['mapping の候補を拡張子違いより先に並べる'] = fu
 	})
 end
 
+T['reference_pattern'] = MiniTest.new_set()
+
+--- rg で pattern が line に当たるか
+---@param pattern string
+---@param line string
+---@return boolean
+local function hits(pattern, line)
+	return vim.system({ 'rg', '--quiet', '--', pattern }, { stdin = line }):wait().code == 0
+end
+
+local function skip_without_rg()
+	if vim.fn.executable('rg') == 0 then
+		MiniTest.skip('rg がインストールされていない')
+	end
+end
+
+T['reference_pattern']['Perl はパッケージ名で参照を探す'] = function()
+	skip_without_rg()
+	local p = relations.reference_pattern('/repo/lib/Foo/Bar.pm')
+	eq(hits(p, 'use Foo::Bar;'), true)
+	eq(hits(p, 'Foo::Bar->new'), true)
+	eq(hits(p, 'use Foo::Bar::Baz;'), false)
+	eq(hits(p, 'use Hoge::Foo::Bar;'), false)
+end
+
+T['reference_pattern']['JS/TS は拡張子を省いた import も探す'] = function()
+	skip_without_rg()
+	local p = relations.reference_pattern('/repo/src/components/Foo.stories.tsx')
+	eq(hits(p, "import x from './Foo.stories'"), true)
+	eq(hits(p, 'import x from "@/components/Foo.stories.tsx"'), true)
+	eq(hits(p, "import x from './FooXstories'"), false)
+	eq(hits(p, "import x from './Foo'"), false)
+end
+
+T['reference_pattern']['JS/TS はコメントに書かれたパスも探す'] = function()
+	skip_without_rg()
+	local p = relations.reference_pattern('/repo/src/Foo.ts')
+	eq(hits(p, '// ../path/to/Foo.ts を参照'), true)
+	eq(hits(p, '// see ../path/to/Foo.ts.'), true)
+	eq(hits(p, '// see ../path/to/Foo'), true)
+	eq(hits(p, '// see ../path/to/Foo.stories.ts'), false)
+	eq(hits(p, '// see ../path/to/FooBar.ts'), false)
+	eq(hits(p, '// see ../path/to/Foo-bar.ts'), false)
+end
+
+T['reference_pattern']['index はディレクトリ名で参照を探す'] = function()
+	skip_without_rg()
+	local p = relations.reference_pattern('/repo/src/Foo/index.ts')
+	eq(hits(p, "import x from '../Foo'"), true)
+	eq(hits(p, "import x from '../Foo/index'"), true)
+	eq(hits(p, "import x from '../Foo/Bar'"), false)
+end
+
+T['reference_pattern']['その他はファイル名で探す'] = function()
+	skip_without_rg()
+	local p = relations.reference_pattern('/repo/config/app.yml')
+	eq(hits(p, 'load("config/app.yml")'), true)
+	eq(hits(p, 'load("config/appXyml")'), false)
+end
+
 T['open'] = MiniTest.new_set({
 	hooks = {
 		pre_case = function()

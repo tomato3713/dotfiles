@@ -102,6 +102,16 @@ function M.junkgrep()
 	M.grep('', require('my.junkfile').dir())
 end
 
+--- 今のファイルを参照している箇所。パターンは推測なので、外れたら検索パターンの欄で直せるよう grep として開く
+function M.referrers()
+	local path = vim.api.nvim_buf_get_name(0)
+	if path == '' then
+		vim.notify('finder: 名前のないバッファは参照元を探せない', vim.log.levels.WARN)
+		return
+	end
+	M.grep(require('my.relations').reference_pattern(vim.fs.normalize(path)))
+end
+
 --- 最近使ったファイル
 function M.mru()
 	local items = {}

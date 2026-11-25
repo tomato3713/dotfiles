@@ -231,4 +231,20 @@ T['junkfiles']['中身の grep はメモの置き場所を対象にする'] = fu
 	eq(child.lua_get([[_G.f.items[1].file]]), dir .. '/topics/perl.md')
 end
 
+T['referrers'] = MiniTest.new_set()
+
+T['referrers']['今のファイルを参照している行を grep する'] = function()
+	skip_without_rg()
+	chdir_to_fixture({
+		['lib/Foo/Bar.pm'] = { 'package Foo::Bar;' },
+		['lib/Foo/Baz.pm'] = { 'use Foo::Bar;' },
+		['lib/Foo/Qux.pm'] = { 'use Foo::Bar::Baz;' },
+	})
+	child.cmd('edit lib/Foo/Baz.pm')
+	child.cmd('edit lib/Foo/Bar.pm')
+	child.lua([[sources.referrers()]])
+	wait_loaded()
+	eq(item_texts(), { 'lib/Foo/Bar.pm:1: package Foo::Bar;', 'lib/Foo/Baz.pm:1: use Foo::Bar;' })
+end
+
 return T
