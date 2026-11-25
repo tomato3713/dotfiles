@@ -97,12 +97,6 @@ require("todo-comments").setup({
 repo = 'https://github.com/thinca/vim-quickrun'
 
 [[plugins]]
-repo = 'https://github.com/rgroli/other.nvim'
-lua_source = '''
-  require('rc.other-nvim')
-'''
-
-[[plugins]]
 repo = 'https://github.com/tpope/vim-surround'
 
 [[plugins]]
