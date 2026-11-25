@@ -1,6 +1,6 @@
 local child = MiniTest.new_child_neovim()
 local eq = MiniTest.expect.equality
-local other = require('my.other')
+local relations = require('my.relations')
 
 --- 一時ディレクトリに空ファイルを作り、そのディレクトリを返す
 ---@param files string[]
@@ -29,20 +29,20 @@ T['candidates'] = MiniTest.new_set()
 
 T['candidates']['存在するファイルだけを候補にする'] = function()
 	local dir = fixture({ 'a.go', 'a_test.go', 'b.go' })
-	eq(other.candidates(dir .. '/a.go', go), { { file = dir .. '/a_test.go', context = 'test' } })
-	eq(other.candidates(dir .. '/b.go', go), {})
+	eq(relations.candidates(dir .. '/a.go', go), { { file = dir .. '/a_test.go', context = 'test' } })
+	eq(relations.candidates(dir .. '/b.go', go), {})
 end
 
 T['candidates']['自分自身は候補にしない'] = function()
 	local dir = fixture({ 'a.go', 'a_test.go' })
 	-- a_test.go は (.*)%.go$ にも当てはまり、a_test_test.go を指すが存在しないので除かれる
-	eq(other.candidates(dir .. '/a_test.go', go), { { file = dir .. '/a.go', context = 'implementation' } })
+	eq(relations.candidates(dir .. '/a_test.go', go), { { file = dir .. '/a.go', context = 'implementation' } })
 end
 
 T['candidates']['複数の mapping が同じファイルを指しても 1 つにまとめる'] = function()
 	local dir = fixture({ 'a.go', 'a_test.go' })
 	local maps = vim.list_extend({ { pattern = '(.*)%.go$', target = '%1_test.go', context = 'dup' } }, go)
-	eq(other.candidates(dir .. '/a.go', maps), { { file = dir .. '/a_test.go', context = 'dup' } })
+	eq(relations.candidates(dir .. '/a.go', maps), { { file = dir .. '/a_test.go', context = 'dup' } })
 end
 
 T['split_name'] = MiniTest.new_set({
@@ -56,12 +56,12 @@ T['split_name'] = MiniTest.new_set({
 })
 
 T['split_name']['最初の . で幹と拡張子に分ける'] = function(name, stem, ext)
-	eq({ other.split_name(name) }, { stem, ext })
+	eq({ relations.split_name(name) }, { stem, ext })
 end
 
 T['candidates']['同じディレクトリの拡張子違いのファイルを候補にする'] = function()
 	local dir = fixture({ 'Foo.tsx', 'Foo.stories.tsx', 'Foo.module.scss', 'FooBar.tsx', 'sub/Foo.ts' })
-	eq(other.candidates(dir .. '/Foo.stories.tsx', {}), {
+	eq(relations.candidates(dir .. '/Foo.stories.tsx', {}), {
 		{ file = dir .. '/Foo.module.scss', context = 'module.scss' },
 		{ file = dir .. '/Foo.tsx', context = 'tsx' },
 	})
@@ -69,7 +69,7 @@ end
 
 T['candidates']['mapping の候補を拡張子違いより先に並べる'] = function()
 	local dir = fixture({ 'a.go', 'a.s', 'a_test.go' })
-	eq(other.candidates(dir .. '/a.go', go), {
+	eq(relations.candidates(dir .. '/a.go', go), {
 		{ file = dir .. '/a_test.go', context = 'test' },
 		{ file = dir .. '/a.s', context = 's' },
 	})
@@ -86,16 +86,16 @@ T['open'] = MiniTest.new_set({
 
 T['open']['候補が 1 つならそのまま開く'] = function()
 	local dir = fixture({ 'a.go', 'a_test.go' })
-	child.lua([[require('my.other').setup(...)]], { go })
+	child.lua([[require('my.relations').setup(...)]], { go })
 	child.cmd('edit ' .. dir .. '/a.go')
-	child.cmd('Other')
+	child.cmd('Relations')
 	eq(child.lua_get([[vim.fs.normalize(vim.api.nvim_buf_get_name(0))]]), dir .. '/a_test.go')
 end
 
 T['open']['候補が複数なら vim.ui.select で選ばせる'] = function()
 	local dir = fixture({ 'a.tsx', 'a.test.tsx', 'a.spec.tsx' })
 	child.lua([[
-		require('my.other').setup({})
+		require('my.relations').setup({})
 		vim.ui.select = function(items, opts, on_choice)
 			_G.labels = vim.tbl_map(opts.format_item, items)
 			on_choice(items[2], 2)
@@ -103,7 +103,7 @@ T['open']['候補が複数なら vim.ui.select で選ばせる'] = function()
 	]])
 	child.cmd('cd ' .. dir)
 	child.cmd('edit a.tsx')
-	child.cmd('Other')
+	child.cmd('Relations')
 	eq(child.lua_get([[_G.labels]]), { 'spec.tsx: a.spec.tsx', 'test.tsx: a.test.tsx' })
 	eq(child.lua_get([[vim.fs.normalize(vim.api.nvim_buf_get_name(0))]]), dir .. '/a.test.tsx')
 end

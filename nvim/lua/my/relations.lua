@@ -1,18 +1,18 @@
 -- 実装・テスト・stories など、対になるファイルへ移動する (other.nvim 相当)
 -- 同じディレクトリで拡張子だけが違うファイルを対とみなし、それで拾えない組み合わせだけを mapping で補う
 
----@class other.Mapping
+---@class relations.Mapping
 ---@field pattern string 絶対パスに当てる Lua パターン
 ---@field target string キャプチャを %1 などで参照できる移動先のパス
 ---@field context string 候補が複数あるときに見分けるためのラベル
 
----@class other.Candidate
+---@class relations.Candidate
 ---@field file string
 ---@field context string
 
 local M = {}
 
----@type other.Mapping[]
+---@type relations.Mapping[]
 local mappings = {}
 
 --- ファイル名を最初の . で幹と拡張子に分ける
@@ -31,7 +31,7 @@ end
 
 --- 同じディレクトリにある、幹が同じで拡張子だけが違うファイル
 ---@param path string
----@return other.Candidate[]
+---@return relations.Candidate[]
 local function siblings(path)
 	local dir = vim.fs.dirname(path)
 	local stem = M.split_name(vim.fs.basename(path))
@@ -50,8 +50,8 @@ end
 
 --- mapping で求めた移動先と、拡張子違いのファイルを合わせた候補。存在しないファイルと自分自身は除く
 ---@param path string
----@param maps other.Mapping[]
----@return other.Candidate[]
+---@param maps relations.Mapping[]
+---@return relations.Candidate[]
 function M.candidates(path, maps)
 	if path == '' then
 		return {}
@@ -80,7 +80,7 @@ function M.open()
 	local path = vim.fs.normalize(vim.api.nvim_buf_get_name(0))
 	local cands = M.candidates(path, mappings)
 	if #cands == 0 then
-		vim.notify('other: 対になるファイルが見つからない', vim.log.levels.WARN)
+		vim.notify('relations: 対になるファイルが見つからない', vim.log.levels.WARN)
 		return
 	end
 	if #cands == 1 then
@@ -88,7 +88,7 @@ function M.open()
 		return
 	end
 	vim.ui.select(cands, {
-		prompt = 'Other',
+		prompt = 'Relations',
 		format_item = function(c)
 			return string.format('%s: %s', c.context, vim.fn.fnamemodify(c.file, ':~:.'))
 		end,
@@ -99,10 +99,10 @@ function M.open()
 	end)
 end
 
----@param maps? other.Mapping[]
+---@param maps? relations.Mapping[]
 function M.setup(maps)
 	mappings = maps or {}
-	vim.api.nvim_create_user_command('Other', M.open, { desc = '対になるファイルを開く' })
+	vim.api.nvim_create_user_command('Relations', M.open, { desc = '対になるファイルを開く' })
 end
 
 return M
