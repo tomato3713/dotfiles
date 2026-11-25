@@ -45,6 +45,36 @@ T['candidates']['複数の mapping が同じファイルを指しても 1 つに
 	eq(other.candidates(dir .. '/a.go', maps), { { file = dir .. '/a_test.go', context = 'dup' } })
 end
 
+T['split_name'] = MiniTest.new_set({
+	parametrize = {
+		{ 'Foo.tsx', 'Foo', 'tsx' },
+		{ 'Foo.stories.tsx', 'Foo', 'stories.tsx' },
+		{ 'Makefile', 'Makefile', '' },
+		{ '.eslintrc.js', '.eslintrc', 'js' },
+		{ '.gitignore', '.gitignore', '' },
+	},
+})
+
+T['split_name']['最初の . で幹と拡張子に分ける'] = function(name, stem, ext)
+	eq({ other.split_name(name) }, { stem, ext })
+end
+
+T['candidates']['同じディレクトリの拡張子違いのファイルを候補にする'] = function()
+	local dir = fixture({ 'Foo.tsx', 'Foo.stories.tsx', 'Foo.module.scss', 'FooBar.tsx', 'sub/Foo.ts' })
+	eq(other.candidates(dir .. '/Foo.stories.tsx', {}), {
+		{ file = dir .. '/Foo.module.scss', context = 'module.scss' },
+		{ file = dir .. '/Foo.tsx', context = 'tsx' },
+	})
+end
+
+T['candidates']['mapping の候補を拡張子違いより先に並べる'] = function()
+	local dir = fixture({ 'a.go', 'a.s', 'a_test.go' })
+	eq(other.candidates(dir .. '/a.go', go), {
+		{ file = dir .. '/a_test.go', context = 'test' },
+		{ file = dir .. '/a.s', context = 's' },
+	})
+end
+
 T['open'] = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
@@ -65,10 +95,7 @@ end
 T['open']['候補が複数なら vim.ui.select で選ばせる'] = function()
 	local dir = fixture({ 'a.tsx', 'a.test.tsx', 'a.spec.tsx' })
 	child.lua([[
-		require('my.other').setup({
-			{ pattern = '(.*)%.tsx$', target = '%1.test.tsx', context = 'test' },
-			{ pattern = '(.*)%.tsx$', target = '%1.spec.tsx', context = 'spec' },
-		})
+		require('my.other').setup({})
 		vim.ui.select = function(items, opts, on_choice)
 			_G.labels = vim.tbl_map(opts.format_item, items)
 			on_choice(items[2], 2)
@@ -77,8 +104,8 @@ T['open']['候補が複数なら vim.ui.select で選ばせる'] = function()
 	child.cmd('cd ' .. dir)
 	child.cmd('edit a.tsx')
 	child.cmd('Other')
-	eq(child.lua_get([[_G.labels]]), { 'test: a.test.tsx', 'spec: a.spec.tsx' })
-	eq(child.lua_get([[vim.fs.normalize(vim.api.nvim_buf_get_name(0))]]), dir .. '/a.spec.tsx')
+	eq(child.lua_get([[_G.labels]]), { 'spec.tsx: a.spec.tsx', 'test.tsx: a.test.tsx' })
+	eq(child.lua_get([[vim.fs.normalize(vim.api.nvim_buf_get_name(0))]]), dir .. '/a.test.tsx')
 end
 
 return T

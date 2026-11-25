@@ -1,4 +1,5 @@
 -- 実装・テスト・stories など、対になるファイルへ移動する (other.nvim 相当)
+-- 同じディレクトリで拡張子だけが違うファイルを対とみなし、それで拾えない組み合わせだけを mapping で補う
 
 ---@class other.Mapping
 ---@field pattern string 絶対パスに当てる Lua パターン
@@ -14,20 +15,62 @@ local M = {}
 ---@type other.Mapping[]
 local mappings = {}
 
---- path に当てはまる mapping から移動先を作る。存在しないファイルと自分自身は除く
+--- ファイル名を最初の . で幹と拡張子に分ける
+--- 最後の . で分けると Foo.tsx と Foo.stories.tsx の幹が食い違い、対にならないため
+---@param name string
+---@return string stem, string ext
+function M.split_name(name)
+	-- .eslintrc.js のような隠しファイルは、先頭の . を幹に含めて扱う
+	local dot, rest = name:match('^(%.?)(.*)$')
+	local stem, ext = rest:match('^([^.]+)%.(.+)$')
+	if not stem then
+		return name, ''
+	end
+	return dot .. stem, ext
+end
+
+--- 同じディレクトリにある、幹が同じで拡張子だけが違うファイル
+---@param path string
+---@return other.Candidate[]
+local function siblings(path)
+	local dir = vim.fs.dirname(path)
+	local stem = M.split_name(vim.fs.basename(path))
+	local result = {}
+	for name, type in vim.fs.dir(dir) do
+		local s, ext = M.split_name(name)
+		if s == stem and (type == 'file' or type == 'link') then
+			result[#result + 1] = { file = vim.fs.joinpath(dir, name), context = ext ~= '' and ext or name }
+		end
+	end
+	table.sort(result, function(a, b)
+		return a.file < b.file
+	end)
+	return result
+end
+
+--- mapping で求めた移動先と、拡張子違いのファイルを合わせた候補。存在しないファイルと自分自身は除く
 ---@param path string
 ---@param maps other.Mapping[]
 ---@return other.Candidate[]
 function M.candidates(path, maps)
+	if path == '' then
+		return {}
+	end
 	local result, seen = {}, { [path] = true }
+	local function add(c)
+		if not seen[c.file] and vim.uv.fs_stat(c.file) then
+			seen[c.file] = true
+			result[#result + 1] = c
+		end
+	end
+	-- 拡張子では対にならない組み合わせ (Go の _test.go など) を補うのが mapping なので、明示した方を先に並べる
 	for _, m in ipairs(maps) do
 		if path:match(m.pattern) then
-			local file = path:gsub(m.pattern, m.target, 1)
-			if not seen[file] and vim.uv.fs_stat(file) then
-				seen[file] = true
-				result[#result + 1] = { file = file, context = m.context }
-			end
+			add({ file = (path:gsub(m.pattern, m.target, 1)), context = m.context })
 		end
+	end
+	for _, c in ipairs(siblings(path)) do
+		add(c)
 	end
 	return result
 end
@@ -56,9 +99,9 @@ function M.open()
 	end)
 end
 
----@param maps other.Mapping[]
+---@param maps? other.Mapping[]
 function M.setup(maps)
-	mappings = maps
+	mappings = maps or {}
 	vim.api.nvim_create_user_command('Other', M.open, { desc = '対になるファイルを開く' })
 end
 
