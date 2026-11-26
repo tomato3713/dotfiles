@@ -2,14 +2,14 @@ local finder = require('my.finder')
 
 local M = {}
 
--- nvim-web-devicons removed; icons are omitted
-local has_devicons = false
+local devicons = require('my.devicons')
 
 ---@param path string
 ---@return finder.Item
 local function file_item(path)
 	local item = { text = finder.relpath(path), file = path }
-	-- No icon support; keep item without icon fields
+	local name = vim.fn.fnamemodify(path, ':t')
+	item.icon, item.icon_hl = devicons.get_icon(name)
 	return item
 end
 
