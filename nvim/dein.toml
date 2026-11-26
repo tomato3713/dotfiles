@@ -18,19 +18,6 @@ repo = "https://github.com/nvim-lua/plenary.nvim"
 [[plugins]]
 repo = "https://github.com/uga-rosa/utf8.nvim"
 
-# --- Key Mapping Helper ---
-[[plugins]]
-repo = 'https://github.com/folke/which-key.nvim'
-lua_source = '''
-require('which-key').setup {}
-'''
-
-# --- Rich UI
-[[plugins]]
-repo = 'https://github.com/nvim-tree/nvim-web-devicons'
-lua_source = '''
-require('nvim-web-devicons').setup()
-'''
 
 [[plugins]]
 repo = 'https://github.com/0xAdk/full_visual_line.nvim'
