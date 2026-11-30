@@ -4,7 +4,7 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			-- 実際の設定で使っている augends の組み合わせで検証する
 			child.lua([[require('rc.dial')]])
 		end,

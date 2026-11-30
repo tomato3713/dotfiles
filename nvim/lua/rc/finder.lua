@@ -1,6 +1,6 @@
-local finder = require('my.finder')
-local sources = require('my.finder.sources')
-local lsp = require('my.finder.lsp')
+local finder = require('plugins.finder')
+local sources = require('plugins.finder.sources')
+local lsp = require('plugins.finder.lsp')
 
 vim.ui.select = finder.ui_select
 
@@ -8,6 +8,7 @@ local maps = {
 	{ ',f', sources.files, 'finder: files' },
 	{ ',h', sources.help, 'finder: help tags' },
 	{ ',o', sources.mru, 'finder: most recently used files' },
+	{ ',r', sources.referrers, 'finder: files referring to the current file' },
 	{ ',m', sources.marks, 'finder: marks' },
 	{ ',b', sources.buffers, 'finder: buffers' },
 	{ ',t', sources.tabs, 'finder: tabs' },

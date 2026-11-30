@@ -4,7 +4,7 @@ local user_skk_jisyo = vim.fn.expand(skk_dir .. '/user.dict')
 
 local init_skk_dictionary = function(global_dictionary_path, is_override)
 	local dictionary_url = 'http://openlab.jp/skk/skk/dic/SKK-JISYO.L'
-	require('my.utils').download_file(dictionary_url, global_dictionary_path, is_override)
+	require('utils').download_file(dictionary_url, global_dictionary_path, is_override)
 end
 
 local init = function()
@@ -33,7 +33,7 @@ vim.api.nvim_create_user_command('DownloadSKKDict', function()
 	init_skk_dictionary(global_skk_jisyo, true)
 end, {})
 
-require('my.utils').nvim_create_autocmd('User', {
+require('utils').nvim_create_autocmd('User', {
 	pattern = 'skkeleton-initialize-pre',
 	callback = init,
 	desc = 'init skkeleton',

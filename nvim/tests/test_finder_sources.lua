@@ -4,11 +4,11 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			child.lua([[
-				_G.sources = require('my.finder.sources')
+				_G.sources = require('plugins.finder.sources')
 				-- finder.start を差し替え、ソースが渡した opts を検査できるようにする
-				local finder = require('my.finder')
+				local finder = require('plugins.finder')
 				local start = finder.start
 				finder.start = function(opts)
 					_G.opts = opts
@@ -191,7 +191,7 @@ T['junkfiles'] = MiniTest.new_set({
 				vim.fn.mkdir(tmp, 'p')
 				vim.env.XDG_CACHE_HOME = vim.fn.resolve(tmp)
 				_G.junk = function(name, lines, mtime)
-					local path = require('my.junkfile').dir() .. '/' .. name
+					local path = require('plugins.junkfile').dir() .. '/' .. name
 					vim.fn.mkdir(vim.fs.dirname(path), 'p')
 					vim.fn.writefile(lines, path)
 					vim.uv.fs_utime(path, mtime, mtime)
@@ -223,12 +223,28 @@ T['junkfiles']['中身の grep はメモの置き場所を対象にする'] = fu
 		junk('topics/perl.md', { 'use strict;' }, 1000)
 		sources.junkgrep()
 	]])
-	local dir = child.lua_get([[require('my.junkfile').dir()]])
+	local dir = child.lua_get([[require('plugins.junkfile').dir()]])
 	eq(child.lua_get([[vim.api.nvim_win_get_config(_G.f.input_wins[1]).title[1][1] ]]),
 		' Grep: ' .. child.fn.fnamemodify(dir, ':~') .. ' ')
 	child.type_keys('strict')
 	child.lua([[vim.wait(3000, function() return #_G.f.items > 0 and not _G.f.loading end)]])
 	eq(child.lua_get([[_G.f.items[1].file]]), dir .. '/topics/perl.md')
+end
+
+T['referrers'] = MiniTest.new_set()
+
+T['referrers']['今のファイルを参照している行を grep する'] = function()
+	skip_without_rg()
+	chdir_to_fixture({
+		['lib/Foo/Bar.pm'] = { 'package Foo::Bar;' },
+		['lib/Foo/Baz.pm'] = { 'use Foo::Bar;' },
+		['lib/Foo/Qux.pm'] = { 'use Foo::Bar::Baz;' },
+	})
+	child.cmd('edit lib/Foo/Baz.pm')
+	child.cmd('edit lib/Foo/Bar.pm')
+	child.lua([[sources.referrers()]])
+	wait_loaded()
+	eq(item_texts(), { 'lib/Foo/Bar.pm:1: package Foo::Bar;', 'lib/Foo/Baz.pm:1: use Foo::Bar;' })
 end
 
 return T

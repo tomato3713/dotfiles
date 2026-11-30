@@ -261,7 +261,7 @@ end
 function M.normal(sign)
 	return function()
 		last_delta = sign * vim.v.count1
-		vim.o.operatorfunc = "v:lua.require'my.dial'._operatorfunc"
+		vim.o.operatorfunc = "v:lua.require'plugins.dial'._operatorfunc"
 		-- g@ を経由すると . で繰り返せる
 		return 'g@l'
 	end

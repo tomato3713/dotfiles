@@ -4,11 +4,11 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			-- プレビューは幅 100 列以上でのみ表示するため、どのテストでも表示される大きさにしておく
 			child.o.columns = 200
 			child.o.lines = 50
-			child.lua([[_G.finder = require('my.finder')]])
+			child.lua([[_G.finder = require('plugins.finder')]])
 		end,
 		post_once = child.stop,
 	},

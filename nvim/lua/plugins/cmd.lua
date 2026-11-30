@@ -4,14 +4,14 @@ local _M = {}
 _M.setup = function()
 	local opt = { range = true }
 
-	local fn = require('my.fn')
+	local fn = require('fn')
 
 	vim.api.nvim_create_user_command('CommaPeriod', fn.replace_comma_period_to_kutoten_in_selected_range, opt)
 	vim.api.nvim_create_user_command('Kutoten', fn.replace_kutoten_to_comma_period_in_selected_range, opt)
 
 	vim.api.nvim_create_user_command('CountChars', fn.count_characters_in_selected_range, opt)
 
-	local junkfile = require('my.junkfile')
+	local junkfile = require('plugins.junkfile')
 	-- カレンダーでの呼び名 (Daily / Monthly) とコマンド名を揃え、どのメモを開くのか名前で分かるようにする
 	vim.api.nvim_create_user_command('JunkDaily', function()
 		junkfile.open(os.date('%Y-%m-%d.md'))
@@ -31,7 +31,7 @@ _M.setup = function()
 		end,
 	})
 	vim.api.nvim_create_user_command('JunkCalendar', function()
-		require('my.junkcalendar').open()
+		require('plugins.junkcalendar').open()
 	end, {})
 end
 return _M

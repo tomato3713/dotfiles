@@ -1,20 +1,20 @@
-local utils = require('my.utils')
+local utils = require('utils')
 
 utils.clear_vimrc_autocmd()
 
 -- g? でコマンドを選択する
 _G.favoriteList = {}
-table.insert(_G.favoriteList, 'DeinClearCache')
+table.insert(_G.favoriteList, 'HakoStatus')
 table.insert(_G.favoriteList, 'TodoQuickFix')
 table.insert(_G.favoriteList, 'TodoLocList')
 
-vim.keymap.set({ 'n', 'x' }, 'g?', function() require('my.selector')(_G.favoriteList, vim.fn.execute) end)
+vim.keymap.set({ 'n', 'x' }, 'g?', function() require('plugins.selector')(_G.favoriteList, vim.fn.execute) end)
 
-require('my.cmd').setup()
+require('rc.cmd').setup()
 
 -- set keymap
-require('my.keymap').global_mapping()
-require('my.keymap').filetype_mapping()
+require('rc.keymap').global_mapping()
+require('rc.keymap').filetype_mapping()
 
 vim.g.loaded_vimball = 1
 vim.g.loaded_vimballPlugin = 1
@@ -54,7 +54,7 @@ vim.opt.listchars = {
 	precedes = '←',
 	nbsp = '␣',
 }
-vim.go.tabline = [[%!v:lua.require('my.tab').tabLineUpdate()]]
+vim.go.tabline = [[%!v:lua.require('plugins.tab').tabLineUpdate()]]
 utils.nvim_create_autocmd({ 'ColorScheme' }, {
 	callback = function()
 		vim.api.nvim_set_hl(0, "TabLineSel", { fg = 'White', bg = 'Green' })
@@ -114,7 +114,7 @@ elseif sysname == 'Darwin' then
 end
 
 utils.nvim_create_autocmd({ 'BufEnter' }, {
-	callback = require('my.fn').none_ft_set_txt,
+	callback = require('fn').none_ft_set_txt,
 	desc = 'set default filetype as plain text',
 })
 
@@ -135,8 +135,24 @@ vim.api.nvim_create_autocmd("RecordingLeave", {
 	end,
 })
 
-require('rc.dein').init()
+-- 自作プラグインマネージャー hako.nvim を自己管理する。
+-- 無ければ先にクローンしてから rtp に載せる (dein と同じブートストラップ)。
+-- 管理対象への登録は lua/spec/hako.lua
+local hako_dir = vim.fs.joinpath(vim.fn.stdpath('data'), 'hako', 'github.com', 'tomato3713', 'hako.nvim')
+if not vim.uv.fs_stat(hako_dir) then
+	vim.fn.mkdir(vim.fs.dirname(hako_dir), 'p')
+	local res = vim.system({ 'git', 'clone', '--filter=blob:none', 'https://github.com/tomato3713/hako.nvim', hako_dir }):wait()
+	if res.code ~= 0 then
+		vim.notify('hako.nvim のブートストラップに失敗: ' .. (res.stderr or ''), vim.log.levels.ERROR)
+	end
+end
+vim.opt.rtp:prepend(hako_dir)
+require('hako').setup()
 
-require('rc.finder')
-require('rc.dial')
-require('rc.gitlink')
+-- 設定系は rc/ に集約する。実装本体 plugins.* は各 rc/ から require される
+for _, _mod in ipairs({ 'rc.finder', 'rc.dial', 'rc.gitlink', 'rc.mru', 'rc.relations' }) do
+  require(_mod)
+end
+
+require('plugins.which_key').setup()
+require('plugins.which_key').register_group('<leader>g', 'Git')

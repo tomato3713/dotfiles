@@ -1,5 +1,5 @@
 local eq = MiniTest.expect.equality
-local gitlink = require('my.gitlink')
+local gitlink = require('plugins.gitlink')
 
 local T = MiniTest.new_set()
 
@@ -40,10 +40,10 @@ end
 T['buf_url'] = MiniTest.new_set()
 
 T['buf_url']['このリポジトリのファイルは HEAD のコミットを指す URL になる'] = function()
-	vim.cmd.edit('lua/my/gitlink.lua')
+	vim.cmd.edit('lua/plugins/gitlink.lua')
 	local head = vim.trim(vim.fn.system({ 'git', 'rev-parse', 'HEAD' }))
 	local url = gitlink.buf_url(1, 2)
-	eq(url:match('/blob/(%x+)/nvim/lua/my/gitlink%.lua#L1%-L2$'), head)
+	eq(url:match('/blob/(%x+)/nvim/lua/plugins/gitlink.lua#L1%-L2$'), head)
 	vim.cmd.bwipeout()
 end
 

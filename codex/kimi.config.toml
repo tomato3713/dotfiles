@@ -1,0 +1,6 @@
+model_provider = "sakura"
+model = "preview/Kimi-K2.7-Code"
+model_reasoning_effort = "high"
+approval_policy = "on-request"
+# NOTE: Codex 0.172.0 では tool 実行後の応答継続が不安定なため、
+# ファイル編集・調査などの tool 多用タスクは gpt-oss-120b を推奨

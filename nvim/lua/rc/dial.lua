@@ -1,4 +1,4 @@
-local dial = require('my.dial')
+local dial = require('plugins.dial')
 local augend = dial.augends
 
 dial.setup({
