@@ -4,7 +4,7 @@ utils.clear_vimrc_autocmd()
 
 -- g? でコマンドを選択する
 _G.favoriteList = {}
-table.insert(_G.favoriteList, 'DeinClearCache')
+table.insert(_G.favoriteList, 'HakoStatus')
 table.insert(_G.favoriteList, 'TodoQuickFix')
 table.insert(_G.favoriteList, 'TodoLocList')
 
@@ -135,7 +135,19 @@ vim.api.nvim_create_autocmd("RecordingLeave", {
 	end,
 })
 
-require('rc.dein').init()
+-- 自作プラグインマネージャー hako.nvim を自己管理する。
+-- 無ければ先にクローンしてから rtp に載せる (dein と同じブートストラップ)。
+-- 管理対象への登録は lua/spec/hako.lua
+local hako_dir = vim.fs.joinpath(vim.fn.stdpath('data'), 'hako', 'github.com', 'tomato3713', 'hako.nvim')
+if not vim.uv.fs_stat(hako_dir) then
+	vim.fn.mkdir(vim.fs.dirname(hako_dir), 'p')
+	local res = vim.system({ 'git', 'clone', '--filter=blob:none', 'https://github.com/tomato3713/hako.nvim', hako_dir }):wait()
+	if res.code ~= 0 then
+		vim.notify('hako.nvim のブートストラップに失敗: ' .. (res.stderr or ''), vim.log.levels.ERROR)
+	end
+end
+vim.opt.rtp:prepend(hako_dir)
+require('hako').setup()
 
 -- 設定系は rc/ に集約する。実装本体 plugins.* は各 rc/ から require される
 for _, _mod in ipairs({ 'rc.finder', 'rc.dial', 'rc.gitlink', 'rc.mru', 'rc.relations' }) do
