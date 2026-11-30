@@ -1,8 +1,8 @@
-local finder = require('my.finder')
+local finder = require('plugins.finder')
 
 local M = {}
 
-local devicons = require('my.devicons')
+local devicons = require('plugins.devicons')
 
 ---@param path string
 ---@return finder.Item
@@ -72,7 +72,7 @@ end
 
 --- JunkDaily / JunkMonthly / JunkNote のメモ一覧。最近更新したものから並べる
 function M.junkfiles()
-	local junkfile = require('my.junkfile')
+		local junkfile = require('plugins.junkfile')
 	local root = junkfile.dir()
 	local files = {}
 	for name, type in vim.fs.dir(root, { depth = math.huge }) do
@@ -98,7 +98,7 @@ end
 
 --- JunkDaily / JunkMonthly / JunkNote のメモの中身を grep する
 function M.junkgrep()
-	M.grep('', require('my.junkfile').dir())
+M.grep('', require('plugins.junkfile').dir())
 end
 
 --- 今のファイルを参照している箇所。パターンは推測なので、外れたら検索パターンの欄で直せるよう grep として開く
@@ -108,13 +108,13 @@ function M.referrers()
 		vim.notify('finder: 名前のないバッファは参照元を探せない', vim.log.levels.WARN)
 		return
 	end
-	M.grep(require('my.relations').reference_pattern(vim.fs.normalize(path)))
+	M.grep(require('plugins.relations').reference_pattern(vim.fs.normalize(path)))
 end
 
 --- 最近使ったファイル
 function M.mru()
 	local items = {}
-	for _, path in ipairs(require('my.mru').list()) do
+	for _, path in ipairs(require('plugins.mru').list()) do
 		if vim.fn.filereadable(path) == 1 then
 			items[#items + 1] = file_item(path)
 		end

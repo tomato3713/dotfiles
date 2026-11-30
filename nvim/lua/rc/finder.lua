@@ -1,6 +1,6 @@
-local finder = require('my.finder')
-local sources = require('my.finder.sources')
-local lsp = require('my.finder.lsp')
+local finder = require('plugins.finder')
+local sources = require('plugins.finder.sources')
+local lsp = require('plugins.finder.lsp')
 
 vim.ui.select = finder.ui_select
 

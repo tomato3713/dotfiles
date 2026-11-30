@@ -1,4 +1,4 @@
-local finder = require('my.finder')
+local finder = require('plugins.finder')
 
 local M = {}
 

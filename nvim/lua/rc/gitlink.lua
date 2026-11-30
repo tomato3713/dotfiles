@@ -1,4 +1,4 @@
-local gitlink = require('my.gitlink')
+local gitlink = require('plugins.gitlink')
 
 --- 選択範囲 (visual でなければカーソル行) の行番号を返す
 ---@return integer lstart, integer lend
