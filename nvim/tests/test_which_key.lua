@@ -4,9 +4,9 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			child.lua([[
-				_G.wk = require('my.which_key')
+				_G.wk = require('plugins.which_key')
 				vim.keymap.set('n', '<leader>fa', ':echo a<CR>', { desc = 'find a' })
 				vim.keymap.set('n', '<leader>fb', ':echo b<CR>', { desc = 'find b' })
 				vim.keymap.set('n', '<leader>gc', ':echo c<CR>', { desc = 'git c' })

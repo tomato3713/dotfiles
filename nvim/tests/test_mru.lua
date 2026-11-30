@@ -1,17 +1,17 @@
 local child = MiniTest.new_child_neovim()
 local eq = MiniTest.expect.equality
-local mru = require('my.mru')
+local mru = require('plugins.mru')
 
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			child.lua([[
 				-- macOS の一時ディレクトリはシンボリックリンク越しなので、開いたバッファ名と揃うよう実パスにする
 				local dir = vim.fn.tempname()
 				vim.fn.mkdir(dir, 'p')
 				_G.dir = vim.uv.fs_realpath(dir)
-				_G.mru = require('my.mru')
+				_G.mru = require('plugins.mru')
 			]])
 		end,
 		post_once = child.stop,

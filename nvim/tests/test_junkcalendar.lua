@@ -4,7 +4,7 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			child.o.columns = 200
 			child.o.lines = 50
 			-- 実際のメモ置き場を汚さないよう、一時ディレクトリをキャッシュディレクトリにする
@@ -12,9 +12,9 @@ local T = MiniTest.new_set({
 				local tmp = vim.fn.tempname()
 				vim.fn.mkdir(tmp, 'p')
 				vim.env.XDG_CACHE_HOME = vim.fn.resolve(tmp)
-				_G.cal = require('my.junkcalendar')
-				_G.junkfile = require('my.junkfile')
-				require('my.cmd').setup()
+				_G.cal = require('plugins.junkcalendar')
+				_G.junkfile = require('plugins.junkfile')
+				require('rc.cmd').setup()
 				_G.time_of = function(y, m, d) return os.time({ year = y, month = m, day = d, hour = 12 }) end
 				--- 日記を作る
 				_G.diary = function(y, m, d, lines)

@@ -4,15 +4,15 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			-- 実際のメモ置き場を汚さないよう、一時ディレクトリをキャッシュディレクトリにする。
 			-- macOS の一時ディレクトリは /private 配下へのシンボリックリンクなので、開いたバッファ名と揃うよう実体にしておく
 			child.lua([[
 				local tmp = vim.fn.tempname()
 				vim.fn.mkdir(tmp, 'p')
 				vim.env.XDG_CACHE_HOME = vim.fn.resolve(tmp)
-				_G.junkfile = require('my.junkfile')
-				require('my.cmd').setup()
+				_G.junkfile = require('plugins.junkfile')
+				require('rc.cmd').setup()
 			]])
 		end,
 		post_once = child.stop,

@@ -4,9 +4,9 @@ local eq = MiniTest.expect.equality
 local T = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 			child.lua([[
-				_G.di = require('my.devicons')
+				_G.di = require('plugins.devicons')
 			]])
 		end,
 		post_once = child.stop,

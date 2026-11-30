@@ -1,6 +1,6 @@
 local child = MiniTest.new_child_neovim()
 local eq = MiniTest.expect.equality
-local relations = require('my.relations')
+local relations = require('plugins.relations')
 
 --- 一時ディレクトリに空ファイルを作り、そのディレクトリを返す
 ---@param files string[]
@@ -138,7 +138,7 @@ end
 T['open'] = MiniTest.new_set({
 	hooks = {
 		pre_case = function()
-			child.restart({ '-u', 'tests/minimal_init.lua' })
+			child.restart({ '--noplugin', '-u', 'tests/minimal_init.lua' })
 		end,
 		post_once = child.stop,
 	},
@@ -146,7 +146,7 @@ T['open'] = MiniTest.new_set({
 
 T['open']['候補が 1 つならそのまま開く'] = function()
 	local dir = fixture({ 'a.go', 'a_test.go' })
-	child.lua([[require('my.relations').setup(...)]], { go })
+	child.lua([[require('plugins.relations').setup(...)]], { go })
 	child.cmd('edit ' .. dir .. '/a.go')
 	child.cmd('Relations')
 	eq(child.lua_get([[vim.fs.normalize(vim.api.nvim_buf_get_name(0))]]), dir .. '/a_test.go')
@@ -155,7 +155,7 @@ end
 T['open']['候補が複数なら vim.ui.select で選ばせる'] = function()
 	local dir = fixture({ 'a.tsx', 'a.test.tsx', 'a.spec.tsx' })
 	child.lua([[
-		require('my.relations').setup({})
+		require('plugins.relations').setup({})
 		vim.ui.select = function(items, opts, on_choice)
 			_G.labels = vim.tbl_map(opts.format_item, items)
 			on_choice(items[2], 2)
