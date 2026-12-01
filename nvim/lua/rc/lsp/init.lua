@@ -3,6 +3,32 @@ require('mason').setup()
 -- get_available_servers() はレジストリ上の全サーバーを返すため、未インストールのものまで enable されてしまう
 require('mason-lspconfig').setup()
 
+-- ts_ls はプロジェクトの node_modules/.bin を優先するが、案件で壊れたローカル
+-- サーバーがあるとファイルを開いた瞬間に落ちる (Client ts_ls quit with exit code 1)。
+-- mason のグローバル版を優先し、プロジェクトのものはフォールバックにする
+local tls_candidates = function(config)
+	local candidates = {}
+	local mason_cmd = vim.fs.joinpath(vim.fn.stdpath('data'), 'mason', 'bin', 'typescript-language-server')
+	if vim.fn.executable(mason_cmd) == 1 then
+		table.insert(candidates, mason_cmd)
+	end
+	if config and config.root_dir then
+		local local_cmd = vim.fs.joinpath(config.root_dir, 'node_modules', '.bin', 'typescript-language-server')
+		if vim.fn.executable(local_cmd) == 1 and not vim.list_contains(candidates, local_cmd) then
+			table.insert(candidates, local_cmd)
+		end
+	end
+	table.insert(candidates, 'typescript-language-server')
+	return candidates
+end
+
+vim.lsp.config('ts_ls', {
+	cmd = function(dispatchers, config)
+		local candidates = tls_candidates(config)
+		return vim.lsp.rpc.start({ candidates[1], '--stdio' }, dispatchers)
+	end,
+})
+
 require('rc.lsp.keymap')()
 
 vim.lsp.log.set_level('OFF')
