@@ -10,7 +10,7 @@ Set environment variable XDG_CONFIG_HOME to ~/.config.
 - git
 - FZF
 - LaTeX
-- NeoVim, Language Server (Clang, gopls, ...) & CoC Client
+- NeoVim & Language Server (Clang, gopls, ...) — plugins are managed by [hako.nvim](https://github.com/tomato3713/hako.nvim)
 - textlint
 - denops
 - nyagos & Windows Terminal
