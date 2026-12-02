@@ -161,7 +161,6 @@ return {
 
 	{
 		'https://github.com/nvim-treesitter/nvim-treesitter',
-		rev = 'main',
 		build = 'TSUpdate',
 		conf = function()
 			require('rc.treesitter')
@@ -170,7 +169,6 @@ return {
 
 	{
 		'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
-		rev = 'main',
 		depends = 'nvim-treesitter',
 		conf = function()
 			require('nvim-treesitter-textobjects').setup({ select = { lookahead = true } })
