@@ -33,7 +33,7 @@
   "github.com/stevearc/quicker.nvim": { "branch": "master", "sha": "4a6883cb13fe097a20a046eb55f6dffd239276e3" },
   "github.com/tanvirtin/monokai.nvim": { "branch": "master", "sha": "759be78d722e306e4a3aac9cc0738f1be86a1ab8" },
   "github.com/thinca/vim-quickrun": { "branch": "master", "sha": "77b4d6ea9972a206f02c736882c2398c36d2983c" },
-  "github.com/tomato3713/graph.nvim": { "branch": "main", "sha": "fbccbda48a2e1364ec9fab730ea2942d9f50eafe" },
+  "github.com/tomato3713/graph.nvim": { "branch": "main", "sha": "09025e3c564e390de23102bca14f4a9250003910" },
   "github.com/tomato3713/hako.nvim": { "branch": "main", "sha": "e7bb3bae167e78b9ab849427d0b1c73eb84144ae" },
   "github.com/tpope/vim-repeat": { "branch": "master", "sha": "65846025c15494983dafe5e3b46c8f88ab2e9635" },
   "github.com/tpope/vim-surround": { "branch": "master", "sha": "3d188ed2113431cf8dac77be61b842acb64433d9" },
