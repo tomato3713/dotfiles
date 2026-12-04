@@ -20,7 +20,6 @@ nyagos.envadd("GOROOT",
 nyagos.envadd("PATH",
     [[%GOPATH%\bin]],
     [[C:\Program Files\LLVM\bin]],
-    [[C:\develop\texlive\2020\bin\win32]],
     [[%USERPROFILE%\scoop\apps\python\current\Scripts]],
     [[%USERPROFILE%\.platformio\penv\Scripts\]],
     [[%USERPROFILE%\.git-secrets]]
@@ -52,7 +51,6 @@ alias {
     gorepo = "cd " .. workspace,
     cat = "type $*",
     gnvim = "nvim-qt $* &",
-    lmk = "latexmk $*",
  
     reboot = [["C:\Windows\System32\shutdown.exe" /r /t 0]],
     shutdown = [["C:\Windows\System32\shutdown.exe" /s /t 0]],
