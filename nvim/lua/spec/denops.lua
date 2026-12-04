@@ -66,14 +66,4 @@ return {
 			require('rc.skkeleton')
 		end,
 	},
-
-	{
-		'https://github.com/delphinus/skkeleton_indicator.nvim',
-		depends = 'skkeleton',
-		conf = function()
-			require('skkeleton_indicator').setup({
-				alwaysShown = false,
-			})
-		end,
-	},
 }

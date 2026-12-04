@@ -5,7 +5,6 @@
   "github.com/cameron-wags/rainbow_csv.nvim": { "branch": "main", "sha": "26de78d8324f7ac6a3e478319d1eb1f17123eb5b" },
   "github.com/catgoose/nvim-colorizer.lua": { "branch": "master", "sha": "72a05f62c52241bc7441c820eb53946f92b2e6a4" },
   "github.com/danymat/neogen": { "branch": "main", "sha": "23e7e9f883d01289ebd90e98025acc860ea26366" },
-  "github.com/delphinus/skkeleton_indicator.nvim": { "branch": "v2", "sha": "e8bba265ec363ab59db0dc59c1d12c070dc7c809" },
   "github.com/fenetikm/falcon": { "branch": "master", "sha": "276cd483c73f5389f0bd99b18e2452bd57b77bf6" },
   "github.com/folke/lazydev.nvim": { "branch": "main", "sha": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d" },
   "github.com/folke/todo-comments.nvim": { "branch": "main", "sha": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668" },
