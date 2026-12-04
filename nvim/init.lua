@@ -119,10 +119,12 @@ utils.nvim_create_autocmd({ 'BufEnter' }, {
 })
 
 -- マクロ記録中だと一目で分かるよう colorscheme を変え、終わったら記録前のものに戻す
+-- 起動後に一度も colorscheme を設定していないと colors_name は nil なので、
+-- 記録終了後に戻せるよう default とみなす
 local colors_before_recording
 vim.api.nvim_create_autocmd("RecordingEnter", {
 	callback = function()
-		colors_before_recording = vim.g.colors_name
+		colors_before_recording = vim.g.colors_name or "default"
 		vim.cmd.colorscheme("evening")
 	end,
 })
@@ -131,6 +133,7 @@ vim.api.nvim_create_autocmd("RecordingLeave", {
 	callback = function()
 		if colors_before_recording then
 			vim.cmd.colorscheme(colors_before_recording)
+			colors_before_recording = nil
 		end
 	end,
 })
