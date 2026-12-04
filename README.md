@@ -17,6 +17,13 @@ Set environment variable XDG_CONFIG_HOME to ~/.config.
 
 I use [PlemolJP](https://github.com/yuru7/PlemolJP) in terminal emulator and text editor.
 
+## OpenCode
+
+- `opencode/opencode.json` is symlinked to `~/.config/opencode/opencode.json`.
+- `~/.config/opencode/service.json` holds the background service password. Keep it out of the repository.
+- Without a global `AGENTS.md`, OpenCode falls back to `~/.claude/CLAUDE.md`, which is symlinked to `claude_code/CLAUDE.md`.
+- `AGENTS.md` at the repository root is the project instruction OpenCode loads in this repository.
+
 ## Shell script Functions
 
 - cr(): change directory to source code directory by searching FZF command.
