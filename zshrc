@@ -11,7 +11,6 @@ if type brew &>/dev/null; then
     FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
 
     source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-    source $(brew --prefix)/opt/zsh-git-prompt/zshrc.sh
     autoload -Uz compinit
     compinit
 fi
@@ -115,7 +114,6 @@ bindkey '^T' insert-datestamp
 # -----------------------------------
 # ------------ PROMPT ---------------
 # -----------------------------------
-source $(brew --prefix)/opt/zsh-git-prompt/zshrc.sh
 autoload -Uz vcs_info
 zstyle ':vcs_info:git:*' check-for-changes true
 zstyle ':vcs_info:git:*' stagedstr "%F{yellow}!"
