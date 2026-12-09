@@ -10,6 +10,7 @@ return {
 			includeLib = true,
 			includePaths = {
 				'$workspaceFolder/lib',
+				'$workspaceFolder/t/lib',
 				'$workspaceFolder/local/lib/perl5',
 				'$workspaceFolder/local/lib/perl5/darwin-2level',
 			},

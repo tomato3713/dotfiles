@@ -13,6 +13,10 @@ conform.setup({
 		typescriptreact = { 'trim_whitespace' },
 		scss = { 'trim_whitespace' },
 	},
+	formatters = {
+		-- node で動くため、LSP と同じくプロジェクトの .node-version に左右されないようにする
+		sql_formatter = { env = require('utils').node_env() },
+	},
 	format_on_save = {
 		timeout_ms = 1000,
 	},

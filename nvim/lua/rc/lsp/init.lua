@@ -3,6 +3,21 @@ require('mason').setup()
 -- get_available_servers() はレジストリ上の全サーバーを返すため、未インストールのものまで enable されてしまう
 require('mason-lspconfig').setup()
 
+-- node で動くサーバーはプロジェクトの node に依存しないので、どのプロジェクトでも同じ node で起動する
+vim.lsp.config('*', {
+	cmd_env = require('utils').node_env(),
+})
+
+-- cmd を関数にすると cmd_env などは自動で渡らないため、自分で rpc.start() に渡す
+---@param cmd string[]
+local function start_rpc(cmd, dispatchers, config)
+	return vim.lsp.rpc.start(cmd, dispatchers, {
+		cwd = config.cmd_cwd,
+		env = config.cmd_env,
+		detached = config.detached,
+	})
+end
+
 -- ts_ls はプロジェクトの node_modules/.bin を優先するが、案件で壊れたローカル
 -- サーバーがあるとファイルを開いた瞬間に落ちる (Client ts_ls quit with exit code 1)。
 -- mason のグローバル版を優先し、プロジェクトのものはフォールバックにする
@@ -25,7 +40,14 @@ end
 vim.lsp.config('ts_ls', {
 	cmd = function(dispatchers, config)
 		local candidates = tls_candidates(config)
-		return vim.lsp.rpc.start({ candidates[1], '--stdio' }, dispatchers)
+		return start_rpc({ candidates[1], '--stdio' }, dispatchers, config)
+	end,
+})
+
+-- nvim-lspconfig の yamlls も cmd が関数で cmd_env を渡さないため、ts_ls と同じく上書きする
+vim.lsp.config('yamlls', {
+	cmd = function(dispatchers, config)
+		return start_rpc({ 'yaml-language-server', '--stdio' }, dispatchers, config)
 	end,
 })
 
