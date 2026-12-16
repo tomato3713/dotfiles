@@ -17,9 +17,13 @@ conform.setup({
 		-- node で動くため、LSP と同じくプロジェクトの .node-version に左右されないようにする
 		sql_formatter = { env = require('utils').node_env() },
 	},
-	format_on_save = {
-		timeout_ms = 1000,
-	},
+	-- perl は保存時に整形しない。手動の <Space>f では整形できる
+	format_on_save = function(bufnr)
+		if vim.bo[bufnr].filetype == 'perl' then
+			return
+		end
+		return { timeout_ms = 1000 }
+	end,
 })
 
 vim.keymap.set('n', '<Space>f', function()
