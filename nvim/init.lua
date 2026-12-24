@@ -153,9 +153,10 @@ vim.opt.rtp:prepend(hako_dir)
 require('hako').setup()
 
 -- 設定系は rc/ に集約する。実装本体 plugins.* は各 rc/ から require される
-for _, _mod in ipairs({ 'rc.finder', 'rc.dial', 'rc.gitlink', 'rc.mru', 'rc.relations' }) do
+for _, _mod in ipairs({ 'rc.finder', 'rc.dial', 'rc.gitlink', 'rc.mru', 'rc.relations', 'rc.conflict' }) do
   require(_mod)
 end
 
 require('plugins.which_key').setup()
 require('plugins.which_key').register_group('<leader>g', 'Git')
+require('plugins.which_key').register_group('<leader>c', 'Conflict')
