@@ -18,8 +18,13 @@
 	gpgsign = true
 [merge]
 	tool = "nvim"
+	# 共通祖先 (base) もマーカー内に残し、両者が何を変えたのかを判断できるようにする
+	conflictStyle = zdiff3
 [mergetool]
 	keepBackup = false
 	prompt = false
 [mergetool "nvim"]
-	cmd = "nvim -d -c \"wincmd l\" -c \"norm ]c\" \"$LOCAL\" \"$MERGED\" \"$REMOTE\""
+	# 上段に LOCAL、BASE、REMOTE を並べ、編集する MERGED は下段に横幅いっぱいで置く
+	cmd = "nvim -d -c \"wincmd b\" -c \"wincmd J\" -c \"norm ]c\" \"$LOCAL\" \"$BASE\" \"$REMOTE\" \"$MERGED\""
+	# :cq で終了すれば、そのファイルは解消済みにしない
+	trustExitCode = true
